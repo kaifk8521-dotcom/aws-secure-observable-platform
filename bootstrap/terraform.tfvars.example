@@ -1,0 +1,3 @@
+state_bucket_name = "kaif-tfstate-469294531844"
+github_repo       = "kaifk8521-dotcom/aws-secure-observable-platform"
+budget_email      = "kaifk8521@gmail.com"

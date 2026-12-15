@@ -1,0 +1,82 @@
+#!/bin/bash
+set -euxo pipefail
+
+dnf install -y httpd amazon-cloudwatch-agent
+
+# IMDSv2
+TOKEN=$(curl -sS -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
+INSTANCE_ID=$(curl -sS -H "X-aws-ec2-metadata-token: $TOKEN" "http://169.254.169.254/latest/meta-data/instance-id")
+AZ=$(curl -sS -H "X-aws-ec2-metadata-token: $TOKEN" "http://169.254.169.254/latest/meta-data/placement/availability-zone")
+
+echo "ok" > /var/www/html/health
+
+cat > /var/www/html/index.html <<'HTML'
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Secure Observable Platform</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 3rem auto; padding: 0 1rem; color: #1b2a41; }
+    h1 { color: #0b2545; } button { margin: .25rem .25rem .25rem 0; padding: .5rem .9rem; }
+    pre { background: #f2f5fa; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Healthy from __INSTANCE_ID__</h1>
+  <p>Availability zone: __AZ__. Refresh to see the load balancer rotate between instances.</p>
+  <h2>Serverless API demo</h2>
+  <button onclick="call('POST')">Create demo user</button>
+  <button onclick="call('GET')">Get demo user</button>
+  <button onclick="call('PUT')">Update demo user</button>
+  <button onclick="call('DELETE')">Delete demo user</button>
+  <button onclick="call('LIST')">List users</button>
+  <pre id="out">Click a button to call the API.</pre>
+  <script>
+    var API = "${api_url}";
+    function show(t) { document.getElementById("out").textContent = t; }
+    function call(method) {
+      var url = API + "/users";
+      var opts = { method: method, headers: { "Content-Type": "application/json" } };
+      if (method === "POST") { opts.body = JSON.stringify({ id: "demo", info: "created from the web tier" }); }
+      if (method === "PUT") { opts.body = JSON.stringify({ id: "demo", info: "updated from the web tier" }); }
+      if (method === "GET" || method === "DELETE") { url += "?id=demo"; }
+      if (method === "LIST") { opts.method = "GET"; }
+      fetch(url, opts)
+        .then(function (r) { return r.text().then(function (t) { show(method + " -> HTTP " + r.status + "\n" + t); }); })
+        .catch(function (e) { show("Request failed: " + e); });
+    }
+  </script>
+</body>
+</html>
+HTML
+sed -i "s/__INSTANCE_ID__/$INSTANCE_ID/; s/__AZ__/$AZ/" /var/www/html/index.html
+
+systemctl enable --now httpd
+
+# CloudWatch agent: memory + disk metrics, Apache access/error logs
+cat > /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json <<'JSON'
+{
+  "agent": { "metrics_collection_interval": 60 },
+  "metrics": {
+    "namespace": "CWAgent",
+    "append_dimensions": { "AutoScalingGroupName": "$${aws:AutoScalingGroupName}" },
+    "metrics_collected": {
+      "mem": { "measurement": ["mem_used_percent"] },
+      "disk": { "measurement": ["used_percent"], "resources": ["/"] }
+    }
+  },
+  "logs": {
+    "logs_collected": {
+      "files": {
+        "collect_list": [
+          { "file_path": "/var/log/httpd/access_log", "log_group_name": "${log_group_name}", "log_stream_name": "{instance_id}/access" },
+          { "file_path": "/var/log/httpd/error_log", "log_group_name": "${log_group_name}", "log_stream_name": "{instance_id}/error" }
+        ]
+      }
+    }
+  }
+}
+JSON
+
+/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -c file:/opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json -s

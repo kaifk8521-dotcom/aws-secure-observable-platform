@@ -1,0 +1,10 @@
+# Intentional lab exceptions. Review each one after your first scan and keep the reason written down.
+# AVD-AWS-0054 / AVD-AWS-0053: the ALB is internet-facing on HTTP because the lab has no domain or ACM certificate.
+#   Upgrade path: ACM certificate + HTTPS listener + HTTP-to-HTTPS redirect.
+AVD-AWS-0054
+AVD-AWS-0053
+# AVD-AWS-0107: the ALB security group must accept inbound HTTP from the internet.
+AVD-AWS-0107
+# AVD-AWS-0104: instances need outbound 80/443 (through NAT) for dnf, SSM and CloudWatch.
+#   Upgrade path: VPC interface endpoints for SSM/CloudWatch and a regional package mirror.
+AVD-AWS-0104

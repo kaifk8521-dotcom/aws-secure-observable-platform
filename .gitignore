@@ -1,0 +1,14 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+*.tfvars
+!*.tfvars.example
+modules/api/build/
+.DS_Store
+
+# Local installer files
+aws/
+awscliv2.zip

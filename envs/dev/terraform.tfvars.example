@@ -1,0 +1,5 @@
+alert_email = "kaifk8521@gmail.com"
+# region             = "us-east-2"
+# single_nat_gateway = true
+# enable_guardduty   = false   # if your account already has GuardDuty in this region
+# enable_securityhub = false   # if Security Hub is already enabled in this region
