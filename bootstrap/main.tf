@@ -93,8 +93,10 @@ data "aws_iam_openid_connect_provider" "github" {
 }
 
 locals {
-  oidc_arn = var.create_github_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : data.aws_iam_openid_connect_provider.github[0].arn
+  oidc_arn   = var.create_github_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : data.aws_iam_openid_connect_provider.github[0].arn
+  sub_prefix = var.github_sub_prefix != "" ? var.github_sub_prefix : "repo:${var.github_repo}"
 }
+
 
 # Plan role: assumed only by pull_request workflows. Read-only + state lock file access.
 data "aws_iam_policy_document" "plan_trust" {
