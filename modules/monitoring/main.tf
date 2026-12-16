@@ -174,8 +174,8 @@ resource "aws_cloudwatch_dashboard" "this" {
       {
         type = "metric", x = 0, y = 6, width = 12, height = 6
         properties = {
-          title = "SLI: ALB availability % (SLO 99.9)", region = local.region, view = "timeSeries", period = 300
-          yAxis = { left = { min = 90, max = 100 } }
+          title       = "SLI: ALB availability % (SLO 99.9)", region = local.region, view = "timeSeries", period = 300
+          yAxis       = { left = { min = 90, max = 100 } }
           annotations = { horizontal = [{ label = "SLO 99.9%", value = 99.9 }] }
           metrics = [
             [{ expression = "100 * (1 - m2 / m1)", label = "Availability %", id = "e1" }],
@@ -187,8 +187,8 @@ resource "aws_cloudwatch_dashboard" "this" {
       {
         type = "metric", x = 12, y = 6, width = 12, height = 6
         properties = {
-          title = "SLI: API (Lambda) success rate % (SLO 99.9)", region = local.region, view = "timeSeries", period = 300
-          yAxis = { left = { min = 90, max = 100 } }
+          title       = "SLI: API (Lambda) success rate % (SLO 99.9)", region = local.region, view = "timeSeries", period = 300
+          yAxis       = { left = { min = 90, max = 100 } }
           annotations = { horizontal = [{ label = "SLO 99.9%", value = 99.9 }] }
           metrics = [
             [{ expression = "100 * (1 - m2 / m1)", label = "Success %", id = "e1" }],

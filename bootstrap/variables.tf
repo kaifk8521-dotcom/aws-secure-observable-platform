@@ -31,3 +31,9 @@ variable "monthly_budget_usd" {
   type        = number
   default     = 25
 }
+
+variable "github_sub_prefix" {
+  description = "Prefix of the GitHub OIDC subject claim. Leave empty for the classic repo:owner/name format."
+  type        = string
+  default     = ""
+}
