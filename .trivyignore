@@ -8,3 +8,7 @@ AVD-AWS-0107
 # AVD-AWS-0104: instances need outbound 80/443 (through NAT) for dnf, SSM and CloudWatch.
 #   Upgrade path: VPC interface endpoints for SSM/CloudWatch and a regional package mirror.
 AVD-AWS-0104
+# AVD-AWS-0132: the Terraform state bucket uses SSE-S3 (AES256) instead of a customer-managed KMS key.
+#   Accepted for the lab: bucket is versioned, TLS-only and fully private.
+#   Upgrade path: dedicated CMK for the bucket plus kms:Decrypt/GenerateDataKey for the plan and apply roles.
+AVD-AWS-0132
